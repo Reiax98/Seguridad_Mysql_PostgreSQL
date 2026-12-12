@@ -1,0 +1,8 @@
+[mysqld]
+# F4: TLS obligatorio y registros de auditoría
+require_secure_transport = ON
+general_log              = ON
+general_log_file         = /var/lib/mysql/general.log
+slow_query_log           = ON
+slow_query_log_file      = /var/lib/mysql/slow.log
+long_query_time          = 1

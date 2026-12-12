@@ -1,0 +1,32 @@
+# F0 - BASELINE INSEGURO (solo laboratorio)
+services:
+  postgres:
+    image: postgres:15
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust    # INSEGURO
+      POSTGRES_DB: postgres
+    volumes:
+      - ./init_postgres.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+
+  mysql:
+    image: mysql:8
+    ports: ["3306:3306"]
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"   # INSEGURO
+      MYSQL_DATABASE: tienda
+    volumes:
+      - ./init_mysql.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+
+  app:
+    image: python:3.11-slim
+    volumes: ["./app:/app"]
+    working_dir: /app
+    environment:
+      PG_HOST: postgres
+      MY_HOST: mysql
+    # El contenedor queda activo; los scripts se lanzan con "docker compose exec app ..."
+    command: ["sh", "-c", "pip install -q -r requirements.txt && tail -f /dev/null"]
+    depends_on: [postgres, mysql]

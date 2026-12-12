@@ -1,0 +1,32 @@
+# F3 - DEFENSA MÍNIMA: contraseñas, usuarios de aplicación y sin puertos publicados
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
+      POSTGRES_DB: postgres
+    volumes:
+      - ./init_postgres.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+      - ./sql/roles_postgres.sql:/docker-entrypoint-initdb.d/02_roles.sql:ro
+    # sin "ports:" -> solo accesible desde la red interna de Compose
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?define MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: tienda
+    volumes:
+      - ./init_mysql.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+      - ./sql/roles_mysql.sql:/docker-entrypoint-initdb.d/02_roles.sql:ro
+
+  app:
+    image: python:3.11-slim
+    volumes: ["./app:/app"]
+    working_dir: /app
+    environment:
+      PG_HOST: postgres
+      MY_HOST: mysql
+    command: ["sh", "-c", "pip install -q -r requirements.txt && tail -f /dev/null"]
+    depends_on: [postgres, mysql]
